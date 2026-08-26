@@ -12,7 +12,6 @@ import { ProcessPage } from './pages/ProcessPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { PortfolioDetailPage } from './pages/PortfolioDetailPage';
 import { AboutPage } from './pages/AboutPage';
-import { CareersPage } from './pages/CareersPage';
 import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { ContactPage } from './pages/ContactPage';
@@ -103,10 +102,6 @@ export default function App() {
     if (cleanPath.startsWith('/portfolio/')) {
       const slug = cleanPath.replace('/portfolio/', '');
       return <PortfolioDetailPage slug={slug} onNavigate={navigate} onOpenInquiry={handleOpenInquiry} />;
-    }
-
-    if (cleanPath === '/careers') {
-      return <CareersPage onNavigate={navigate} />;
     }
 
     if (cleanPath === '/blog') {

@@ -255,14 +255,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInquiry }) => 
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('/careers')} className="hover:text-blue-600 transition-colors flex items-center gap-1.5">
-                Careers
-                <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 font-semibold border border-blue-200">
-                  Hiring
-                </span>
-              </button>
-            </li>
-            <li>
               <button onClick={() => onNavigate('/blog')} className="hover:text-blue-600 transition-colors">
                 Engineering Insights
               </button>

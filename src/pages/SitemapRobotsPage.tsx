@@ -21,7 +21,6 @@ export const SitemapRobotsPage: React.FC<SitemapRobotsPageProps> = ({ mode, onNa
     { loc: `${baseUrl}/industries`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${baseUrl}/process`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${baseUrl}/portfolio`, priority: '0.9', changefreq: 'weekly' },
-    { loc: `${baseUrl}/careers`, priority: '0.7', changefreq: 'weekly' },
     { loc: `${baseUrl}/blog`, priority: '0.9', changefreq: 'daily' },
     { loc: `${baseUrl}/contact`, priority: '0.9', changefreq: 'monthly' },
     { loc: `${baseUrl}/privacy-policy`, priority: '0.3', changefreq: 'yearly' },
