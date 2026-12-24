@@ -238,19 +238,23 @@ export interface ActivityLog {
   action: string;
   user: string;
   timestamp: string;
-  resourceType: 'lead' | 'portfolio' | 'blog' | 'settings' | 'service' | 'page' | 'auth';
+  resourceType: 'lead' | 'portfolio' | 'blog' | 'settings' | 'service' | 'page' | 'auth' | 'redirect' | 'editorial';
   resourceId?: string;
   details?: string;
 }
 
+export type BlockType = 'hero' | 'editorial' | 'features' | 'split' | 'faq' | 'cta' | 'text' | 'stats' | 'testimonials';
+
 export interface PageSection {
   id: string;
-  type: 'hero' | 'features' | 'cta' | 'text' | 'stats' | 'testimonials';
+  type: BlockType;
   title?: string;
   subtitle?: string;
   content?: string;
   buttonText?: string;
   buttonLink?: string;
+  imageUrl?: string;
+  items?: { heading: string; body: string }[];
   isVisible: boolean;
 }
 
@@ -261,7 +265,116 @@ export interface PageDocument {
   description: string;
   sections: PageSection[];
   isPublished: boolean;
+  status?: 'draft' | 'published' | 'scheduled';
+  scheduledDate?: string;
+  includeInSitemap?: boolean;
+  noIndex?: boolean;
   lastUpdated: string;
   seoTitle?: string;
   seoDescription?: string;
+  canonicalUrl?: string;
+}
+
+export interface RedirectRule {
+  id: string;
+  from: string;
+  to: string;
+  code: 301 | 302;
+  note?: string;
+  createdAt: string;
+}
+
+export type EditorialStatus = 'planned' | 'draft' | 'review' | 'published';
+
+export interface EditorialArticleItem {
+  id: string;
+  number: number;
+  title: string;
+  slug: string;
+  category: string;
+  targetKeyword: string;
+  secondaryKeywords: string[];
+  searchIntent: 'Informational' | 'Commercial' | 'Transactional' | 'Navigational';
+  servicePath: string;
+  targetMarket: 'Global' | 'USA' | 'UK' | 'Canada' | 'Australia';
+  outline: string[];
+  internalLinks: string[];
+  author: string;
+  status: EditorialStatus;
+  seoTitle?: string;
+  seoDescription?: string;
+  updatedAt: string;
+}
+
+export type ServiceCategoryId = 'web' | 'seo' | 'google-ads' | 'meta-ads' | 'merchant-center' | 'engineering';
+
+export interface EnterpriseServicePageData {
+  slug: string;
+  legacySlug?: string;
+  category: ServiceCategoryId;
+  categoryLabel: string;
+  title: string;
+  seoTitle: string;
+  seoDescription: string;
+  heroHeadline: string;
+  heroSummary: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  heroSecondaryPath: string;
+  lastmod: string;
+  introduction: {
+    heading: string;
+    paragraphs: string[];
+    keyTakeaways: string[];
+  };
+  whyItMatters: {
+    heading: string;
+    description: string;
+    points: { title: string; detail: string }[];
+  };
+  offeringsTypes: {
+    heading: string;
+    intro: string;
+    items: { title: string; description: string; idealFor: string }[];
+  };
+  capabilities: {
+    heading: string;
+    intro: string;
+    groups: { title: string; summary: string; deliverables: string[] }[];
+  };
+  processSteps: {
+    heading: string;
+    intro: string;
+    steps: { index: string; title: string; duration: string; description: string }[];
+  };
+  methodology: {
+    heading: string;
+    subheading: string;
+    pillars: { title: string; description: string }[];
+  };
+  responsiveOrChannelStrategy: {
+    heading: string;
+    description: string;
+    comparisons: { dimension: string; standardApproach: string; qiffieApproach: string }[];
+  };
+  performanceAndTechnical: {
+    heading: string;
+    description: string;
+    specs: { area: string; standard: string; detail: string }[];
+  };
+  securityAndMaintenance: {
+    heading: string;
+    description: string;
+    controls: string[];
+  };
+  industryApplications: {
+    heading: string;
+    sectors: { name: string; path: string; application: string }[];
+  };
+  deliveryExpectations: {
+    heading: string;
+    milestones: { phase: string; outputs: string }[];
+  };
+  faqs: { question: string; answer: string }[];
+  relatedSlugs: string[];
 }

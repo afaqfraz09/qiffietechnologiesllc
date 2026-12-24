@@ -1,348 +1,207 @@
 import React, { useState } from 'react';
-import { 
-  ArrowRight, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  CheckCircle, 
-  Linkedin, 
-  Twitter, 
-  Github, 
-  Instagram, 
-  Youtube,
-  Facebook,
-  Globe,
-  Send
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { Logo } from './Logo';
-import { submitNewsletter } from '../../lib/firebase';
+import { FOOTER_COLUMNS, COMPANY_META } from '../../data/siteArchitecture';
 import { useCompanySettings } from '../../hooks/useCompanySettings';
+import { submitNewsletter } from '../../lib/firebase';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
-  onOpenInquiry: (service?: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInquiry }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { settings } = useCompanySettings();
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [msg, setMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
 
-  const renderSocialIcon = (platform: string) => {
-    switch (platform.toLowerCase()) {
-      case 'linkedin':
-        return <Linkedin className="w-4 h-4" />;
-      case 'twitter':
-      case 'x':
-        return <Twitter className="w-4 h-4" />;
-      case 'github':
-        return <Github className="w-4 h-4" />;
-      case 'instagram':
-        return <Instagram className="w-4 h-4" />;
-      case 'youtube':
-        return <Youtube className="w-4 h-4" />;
-      case 'facebook':
-        return <Facebook className="w-4 h-4" />;
-      default:
-        return <Globe className="w-4 h-4" />;
-    }
+  const contactEmail = settings.email || COMPANY_META.email;
+  const enabledSocials = (settings.socialLinks || []).filter((s) => s.isEnabled && s.url);
+
+  const handleLink = (e: React.MouseEvent, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
   };
-
-  const enabledSocials = (settings.socialLinks || []).filter(s => s.isEnabled && s.url);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) return;
-
-    setStatus('loading');
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes('@')) return;
+    setSubmitting(true);
     try {
-      const res = await submitNewsletter(email);
-      setStatus('success');
-      setMsg(res.message);
+      await submitNewsletter(trimmed);
+      setSubscribed(true);
       setEmail('');
-    } catch (err) {
-      setStatus('error');
-      setMsg('Failed to subscribe. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <footer className="bg-white border-t border-slate-200 text-slate-600 text-sm relative overflow-hidden">
-      {/* Pre-Footer Action Banner */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-slate-200">
-        <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 rounded-3xl p-8 sm:p-12 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl shadow-blue-600/10">
-          <div className="max-w-2xl space-y-3 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs font-semibold text-white">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              Accepting Select Q3/Q4 Enterprise Engagements
-            </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
-              Ready to engineer your next technological advantage?
-            </h3>
-            <p className="text-blue-100 text-sm sm:text-base">
-              Partner with senior architects and dedicated product squads who treat your technical benchmarks as mission-critical.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center gap-3.5 shrink-0 w-full lg:w-auto">
-            <button
-              onClick={() => onOpenInquiry()}
-              className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-blue-700 font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+    <footer className="bg-[#0A0F1C] text-slate-300 border-t border-slate-800/80">
+      <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
+        {/* Upper Brand & Newsletter Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-slate-800">
+          <div className="lg:col-span-5 space-y-5">
+            <a
+              href="/"
+              onClick={(e) => handleLink(e, '/')}
+              className="inline-block focus:outline-none"
+              aria-label="Qiffie Technologies LLC Home"
             >
-              <span>Schedule Architecture Call</span>
-              <ArrowRight className="w-4 h-4 text-blue-700" />
-            </button>
-            <button
-              onClick={() => onNavigate('/portfolio')}
-              className="w-full sm:w-auto px-6 py-4 bg-blue-800/80 hover:bg-blue-800 text-white font-medium rounded-xl text-sm border border-blue-400/40 transition-colors flex items-center justify-center cursor-pointer"
-            >
-              Explore Case Studies
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Footer Links */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10">
-        {/* Brand Column */}
-        <div className="lg:col-span-2 space-y-5">
-          <div onClick={() => onNavigate('/')} className="cursor-pointer">
-            <Logo variant="horizontal" size="md" />
-          </div>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm">
-            {settings.description || 'Qiffie Technologies designs and engineers high-performance web applications, cloud infrastructure, AI systems, and digital experiences for ambitious enterprises.'}
-          </p>
-
-          <div className="space-y-2 text-xs text-slate-700">
-            {settings.email && (
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-blue-600 shrink-0" />
-                <a href={`mailto:${settings.email}`} className="hover:text-blue-600 transition-colors font-medium">
-                  {settings.email}
-                </a>
+              <div className="bg-white/95 rounded-lg px-3 py-2 inline-flex items-center">
+                <Logo size="sm" />
               </div>
-            )}
-            {settings.phone && (
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-blue-600 shrink-0" />
-                <a href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`} className="hover:text-blue-600 transition-colors font-medium">
+            </a>
+            <p className="text-sm text-slate-400 leading-relaxed max-w-md">
+              {COMPANY_META.legalName} engineers custom web platforms, technical SEO systems,
+              Google and Meta advertising operations, Merchant Center infrastructure, and the
+              Qiffie software platform for organizations worldwide.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
+              <a
+                href={`mailto:${contactEmail}`}
+                className="inline-flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <Mail className="w-4 h-4 text-slate-400" />
+                {contactEmail}
+              </a>
+              {settings.phone && (
+                <a
+                  href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`}
+                  className="hover:text-white transition-colors tabular-nums"
+                >
                   {settings.phone}
                 </a>
-              </div>
-            )}
-            {settings.address && (
-              <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <span>{settings.address}</span>
+              )}
+            </div>
+            {enabledSocials.length > 0 && (
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                {enabledSocials.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
+                  >
+                    {social.name}
+                  </a>
+                ))}
               </div>
             )}
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-            All Cloud Systems Operational (99.99% SLA)
-          </div>
-        </div>
+          <div className="lg:col-span-7 lg:pl-12 flex flex-col justify-between gap-6">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 md:p-7">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="max-w-sm">
+                  <div className="text-sm font-semibold text-white">
+                    Engineering & Search Briefings
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    Occasional technical notes on web architecture, search migration, paid media
+                    hygiene, and Qiffie product releases.
+                  </p>
+                </div>
 
-        {/* Services Column */}
-        <div className="space-y-3">
-          <h4 className="text-xs uppercase font-bold tracking-wider text-slate-900">
-            Services
-          </h4>
-          <ul className="space-y-2 text-xs text-slate-600">
-            <li>
-              <button onClick={() => onNavigate('/services/web-development')} className="hover:text-blue-600 transition-colors">
-                Web Development
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/app-development')} className="hover:text-blue-600 transition-colors">
-                Mobile Applications
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/custom-software')} className="hover:text-blue-600 transition-colors">
-                Custom Software
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/ai-solutions')} className="hover:text-blue-600 transition-colors">
-                AI & Machine Learning
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/ai-automation')} className="hover:text-blue-600 transition-colors">
-                AI Agents & Workflows
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/ui-ux-design')} className="hover:text-blue-600 transition-colors">
-                UI/UX & Design Systems
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/seo')} className="hover:text-blue-600 transition-colors">
-                Technical SEO & Growth
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/services/website-redesign')} className="hover:text-blue-600 transition-colors">
-                Website Redesign & Rebuild
-              </button>
-            </li>
-          </ul>
-        </div>
+                {subscribed ? (
+                  <div className="inline-flex items-center gap-2 text-sm text-emerald-400 font-medium">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    Subscribed. Thank you.
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubscribe} className="flex w-full md:w-auto gap-2">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      aria-label="Email address for newsletter"
+                      className="min-w-0 flex-1 md:w-56 px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
+                    >
+                      Subscribe
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
 
-        {/* Solutions & Industries */}
-        <div className="space-y-3">
-          <h4 className="text-xs uppercase font-bold tracking-wider text-slate-900">
-            Solutions & Sectors
-          </h4>
-          <ul className="space-y-2 text-xs text-slate-600">
-            <li>
-              <button onClick={() => onNavigate('/solutions')} className="hover:text-blue-600 transition-colors">
-                Dedicated Product Squads
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/solutions')} className="hover:text-blue-600 transition-colors">
-                Turnkey Product Delivery
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/industries')} className="hover:text-blue-600 transition-colors">
-                Fintech & Trading
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/industries')} className="hover:text-blue-600 transition-colors">
-                Healthcare & Life Sciences
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/industries')} className="hover:text-blue-600 transition-colors">
-                Logistics & Supply Chain
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/industries')} className="hover:text-blue-600 transition-colors">
-                Enterprise B2B SaaS
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/process')} className="hover:text-blue-600 transition-colors">
-                Engineering Lifecycle
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        {/* Company & Resources */}
-        <div className="space-y-3">
-          <h4 className="text-xs uppercase font-bold tracking-wider text-slate-900">
-            Company
-          </h4>
-          <ul className="space-y-2 text-xs text-slate-600">
-            <li>
-              <button onClick={() => onNavigate('/about')} className="hover:text-blue-600 transition-colors">
-                About Qiffie
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/portfolio')} className="hover:text-blue-600 transition-colors">
-                Portfolio Case Studies
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/blog')} className="hover:text-blue-600 transition-colors">
-                Engineering Insights
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('/contact')} className="hover:text-blue-600 transition-colors">
-                Contact & Inquiries
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        {/* Newsletter & Insights */}
-        <div className="space-y-3">
-          <h4 className="text-xs uppercase font-bold tracking-wider text-slate-900">
-            Technical Briefing
-          </h4>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Bi-weekly architectural breakdowns on AI agents, edge computing, and high-concurrency systems.
-          </p>
-
-          <form onSubmit={handleSubscribe} className="space-y-2">
-            <div className="relative">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="cto@enterprise.com"
-                className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
-              />
-              <button
-                type="submit"
-                disabled={status === 'loading'}
-                className="absolute right-1.5 top-1.5 bottom-1.5 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center transition-colors disabled:opacity-50"
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
+              <span>Founded by {COMPANY_META.founder}</span>
+              <span>·</span>
+              <span>Serving USA · UK · Canada · Australia</span>
+              <span>·</span>
+              <a
+                href="/get-a-quote"
+                onClick={(e) => handleLink(e, '/get-a-quote')}
+                className="text-slate-200 hover:text-white underline underline-offset-4 transition-colors"
               >
-                <Send className="w-3 h-3" />
-              </button>
+                Start a project inquiry
+              </a>
             </div>
-            {status === 'success' && (
-              <p className="text-[11px] text-emerald-700 flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" /> {msg}
-              </p>
-            )}
-            {status === 'error' && (
-              <p className="text-[11px] text-rose-600">{msg}</p>
-            )}
-          </form>
-
-          {/* Social icons */}
-          {enabledSocials.length > 0 && (
-            <div className="pt-2 flex flex-wrap items-center gap-2.5 text-slate-600">
-              {enabledSocials.map((social) => (
-                <a
-                  key={social.id || social.platform}
-                  href={social.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={social.name || social.platform}
-                  className="p-2 rounded-lg bg-slate-50 border border-slate-200 hover:text-blue-600 hover:border-blue-300 hover:bg-white transition-all shadow-2xs"
-                >
-                  {renderSocialIcon(social.platform)}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Legal bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <div>
-          © {new Date().getFullYear()} Qiffie Technologies LLC. All rights reserved. Innovate • Build • Elevate.
+          </div>
         </div>
 
-        <div className="flex items-center gap-5">
-          <button onClick={() => onNavigate('/privacy-policy')} className="hover:text-blue-600 transition-colors">
-            Privacy Policy
-          </button>
-          <button onClick={() => onNavigate('/terms')} className="hover:text-blue-600 transition-colors">
-            Terms of Service
-          </button>
-          <button onClick={() => onNavigate('/cookie-policy')} className="hover:text-blue-600 transition-colors">
-            Cookie Policy
-          </button>
-          <button onClick={() => onNavigate('/sitemap.xml')} className="hover:text-blue-600 transition-colors">
-            Sitemap
-          </button>
+        {/* Multi-Column Directory */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-10 py-14">
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.heading}>
+              <div className="text-xs font-semibold uppercase tracking-wider text-white mb-4">
+                {col.heading}
+              </div>
+              <ul className="space-y-2.5">
+                {col.links.map((link) => (
+                  <li key={link.path}>
+                    <a
+                      href={link.path}
+                      onClick={(e) => handleLink(e, link.path)}
+                      className="text-sm text-slate-400 hover:text-white transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom Legal & Sitemap Row */}
+        <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-500">
+          <div>
+            © {new Date().getFullYear()} {COMPANY_META.legalName}. All rights reserved.
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="/privacy-policy" onClick={(e) => handleLink(e, '/privacy-policy')} className="hover:text-slate-300 transition-colors">
+              Privacy Policy
+            </a>
+            <a href="/terms-and-conditions" onClick={(e) => handleLink(e, '/terms-and-conditions')} className="hover:text-slate-300 transition-colors">
+              Terms & Conditions
+            </a>
+            <a href="/cookie-policy" onClick={(e) => handleLink(e, '/cookie-policy')} className="hover:text-slate-300 transition-colors">
+              Cookie Policy
+            </a>
+            <a href="/disclaimer" onClick={(e) => handleLink(e, '/disclaimer')} className="hover:text-slate-300 transition-colors">
+              Disclaimer
+            </a>
+            <a href="/sitemap_index.xml" onClick={(e) => handleLink(e, '/sitemap_index.xml')} className="hover:text-slate-300 transition-colors">
+              Sitemap
+            </a>
+            <a href="/robots.txt" onClick={(e) => handleLink(e, '/robots.txt')} className="hover:text-slate-300 transition-colors">
+              Robots.txt
+            </a>
+            <a href="/admin" onClick={(e) => handleLink(e, '/admin')} className="hover:text-slate-300 transition-colors">
+              Admin
+            </a>
+          </div>
         </div>
       </div>
     </footer>

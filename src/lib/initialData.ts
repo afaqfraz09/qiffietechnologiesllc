@@ -10,13 +10,13 @@ import {
 } from '../types';
 
 export const initialSettings: CompanySettings = {
-  companyName: 'Qiffie Technologies',
+  companyName: 'Qiffie Technologies LLC',
   tagline: 'Technology Built Around Your Business',
-  description: 'Qiffie Technologies designs and engineers high-performance web applications, cloud infrastructure, AI systems, and digital experiences that empower ambitious enterprises to operate, scale, and lead.',
-  email: 'contact@qiffie.com',
+  description: 'Qiffie Technologies LLC designs and engineers custom websites, web applications, e-commerce platforms, SaaS products, technical SEO systems, and performance media operations.',
+  email: 'inquiry@qiffie.com',
   phone: '+1 (800) 743-3438',
-  address: 'One World Trade Center, Suite 8500, New York, NY 10007',
-  businessHours: 'Monday – Friday: 8:00 AM – 8:00 PM EST (24/7 Priority SLA for Enterprise Clients)',
+  address: 'Remote-First International Technology Company',
+  businessHours: 'Monday – Friday: 9:00 AM – 6:00 PM EST',
   socialLinks: [
     { id: 's1', platform: 'linkedin', name: 'LinkedIn', url: 'https://linkedin.com/company/qiffie-technologies', isEnabled: true },
     { id: 's2', platform: 'twitter', name: 'X / Twitter', url: 'https://x.com/qiffietech', isEnabled: true },
@@ -25,26 +25,26 @@ export const initialSettings: CompanySettings = {
     { id: 's5', platform: 'youtube', name: 'YouTube', url: 'https://youtube.com/@qiffietechnologies', isEnabled: true },
   ],
   stats: {
-    projectsDelivered: 180,
-    clientSatisfactionRate: 99.4,
-    uptimeSla: '99.99%',
-    aiAutomationsActive: 420,
+    projectsDelivered: 0,
+    clientSatisfactionRate: 0,
+    uptimeSla: 'High Availability',
+    aiAutomationsActive: 0,
   },
   maintenanceMode: false,
   announcementBar: {
-    enabled: true,
-    text: '🚀 Qiffie AI Systems 4.0: Accelerating enterprise autonomous workflows by up to 14x.',
-    link: '/services/ai-automation',
+    enabled: false,
+    text: '',
+    link: '/services',
   }
 };
 
 export const initialSEOSettings: SEOSettings = {
-  defaultMetaTitle: 'Qiffie Technologies | Enterprise Software, AI Engineering & Digital Solutions',
-  defaultMetaDescription: 'Qiffie Technologies engineers world-class custom web applications, mobile platforms, autonomous AI workflows, and digital infrastructure for high-growth enterprises.',
-  defaultOgImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80',
+  defaultMetaTitle: 'Qiffie Technologies LLC | Enterprise Web Engineering, SEO, Paid Media & SaaS',
+  defaultMetaDescription: 'Qiffie Technologies LLC designs and engineers enterprise websites, web applications, SaaS platforms, technical SEO architecture, Google Ads, Meta Ads, and Google Merchant Center systems.',
+  defaultOgImage: 'https://qiffie.com/logo-icon.svg',
   siteUrl: 'https://qiffie.com',
   twitterHandle: '@qiffietech',
-  robotsTxt: `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/*\nSitemap: https://qiffie.com/sitemap.xml`,
+  robotsTxt: `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nDisallow: /api/\nSitemap: https://qiffie.com/sitemap_index.xml\nSitemap: https://qiffie.com/sitemap.xml`,
   indexingEnabled: true
 };
 

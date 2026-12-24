@@ -35,7 +35,10 @@ import {
   Testimonial, 
   FAQItem,
   JobOpening,
-  JobApplication
+  JobApplication,
+  PageDocument,
+  RedirectRule,
+  EditorialArticleItem
 } from '../types';
 import { 
   initialPortfolio, 
@@ -47,6 +50,8 @@ import {
   initialCareers,
   initialSEOSettings
 } from './initialData';
+import { DEFAULT_REDIRECTS } from '../data/siteArchitecture';
+import { INITIAL_EDITORIAL_PLAN } from '../data/editorialPlan';
 
 // Initialize Firebase safely
 let app: FirebaseApp;
@@ -80,6 +85,9 @@ const LOCAL_STORAGE_KEYS = {
   SEO: 'qiffie_seo_v1',
   ACTIVITY: 'qiffie_activity_v1',
   DEMO_AUTH: 'qiffie_admin_session_v1',
+  PAGES: 'qiffie_pages_v1',
+  REDIRECTS: 'qiffie_redirects_v1',
+  EDITORIAL: 'qiffie_editorial_v1',
 };
 
 // --- DATA ACCESS LAYER ---
@@ -909,3 +917,211 @@ export function clearAdminSession(): void {
     signOut(auth).catch(() => {});
   }
 }
+
+// 12. Custom CMS Pages (Block-based Page Builder)
+export async function getCustomPages(): Promise<PageDocument[]> {
+  try {
+    if (db) {
+      const snap = await getDocs(collection(db, 'pages'));
+      if (!snap.empty) {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })) as PageDocument[];
+        localStorage.setItem(LOCAL_STORAGE_KEYS.PAGES, JSON.stringify(items));
+        return items;
+      }
+    }
+  } catch (err) {
+    console.warn('Firestore pages fallback:', err);
+  }
+
+  const cached = localStorage.getItem(LOCAL_STORAGE_KEYS.PAGES);
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch (_) {}
+  }
+  return [];
+}
+
+export async function saveCustomPage(page: PageDocument, userEmail: string = 'admin'): Promise<void> {
+  const all = await getCustomPages();
+  const normalized: PageDocument = {
+    ...page,
+    lastUpdated: new Date().toISOString().split('T')[0],
+  };
+  const existingIdx = all.findIndex(p => p.id === normalized.id);
+  const updated = existingIdx >= 0
+    ? all.map(p => p.id === normalized.id ? normalized : p)
+    : [normalized, ...all];
+  localStorage.setItem(LOCAL_STORAGE_KEYS.PAGES, JSON.stringify(updated));
+
+  if (db) {
+    try {
+      await setDoc(doc(db, 'pages', normalized.id), normalized, { merge: true });
+    } catch (err) {
+      console.error('Error saving custom page to Firestore:', err);
+    }
+  }
+
+  await logActivity({
+    action: existingIdx >= 0 ? `Updated CMS Page: ${normalized.title}` : `Created CMS Page: ${normalized.title}`,
+    user: userEmail,
+    resourceType: 'page',
+    resourceId: normalized.id,
+    details: `Status: ${normalized.status || (normalized.isPublished ? 'published' : 'draft')}, Path: /${normalized.slug}`,
+  });
+}
+
+export async function deleteCustomPage(id: string, userEmail: string = 'admin'): Promise<void> {
+  const all = await getCustomPages();
+  const target = all.find(p => p.id === id);
+  const updated = all.filter(p => p.id !== id);
+  localStorage.setItem(LOCAL_STORAGE_KEYS.PAGES, JSON.stringify(updated));
+
+  if (db) {
+    try {
+      await deleteDoc(doc(db, 'pages', id));
+    } catch (err) {
+      console.error('Error deleting CMS page from Firestore:', err);
+    }
+  }
+
+  await logActivity({
+    action: `Deleted CMS Page: ${target?.title || id}`,
+    user: userEmail,
+    resourceType: 'page',
+    resourceId: id,
+  });
+}
+
+// 13. Redirects Manager
+export async function getRedirects(): Promise<RedirectRule[]> {
+  try {
+    if (db) {
+      const snap = await getDocs(collection(db, 'redirects'));
+      if (!snap.empty) {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })) as RedirectRule[];
+        localStorage.setItem(LOCAL_STORAGE_KEYS.REDIRECTS, JSON.stringify(items));
+        return items;
+      }
+    }
+  } catch (err) {
+    console.warn('Firestore redirects fallback:', err);
+  }
+
+  const cached = localStorage.getItem(LOCAL_STORAGE_KEYS.REDIRECTS);
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached) as RedirectRule[];
+      if (parsed.length > 0) return parsed;
+    } catch (_) {}
+  }
+  return DEFAULT_REDIRECTS;
+}
+
+export async function saveRedirect(rule: RedirectRule, userEmail: string = 'admin'): Promise<void> {
+  const all = await getRedirects();
+  const existingIdx = all.findIndex(r => r.id === rule.id);
+  const updated = existingIdx >= 0
+    ? all.map(r => r.id === rule.id ? rule : r)
+    : [rule, ...all];
+  localStorage.setItem(LOCAL_STORAGE_KEYS.REDIRECTS, JSON.stringify(updated));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('qiffie_redirects_updated'));
+  }
+
+  if (db) {
+    try {
+      await setDoc(doc(db, 'redirects', rule.id), rule, { merge: true });
+    } catch (err) {
+      console.error('Error saving redirect rule:', err);
+    }
+  }
+
+  await logActivity({
+    action: `Saved ${rule.code} Redirect: ${rule.from} -> ${rule.to}`,
+    user: userEmail,
+    resourceType: 'redirect',
+    resourceId: rule.id,
+  });
+}
+
+export async function deleteRedirect(id: string, userEmail: string = 'admin'): Promise<void> {
+  const all = await getRedirects();
+  const target = all.find(r => r.id === id);
+  const updated = all.filter(r => r.id !== id);
+  localStorage.setItem(LOCAL_STORAGE_KEYS.REDIRECTS, JSON.stringify(updated));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('qiffie_redirects_updated'));
+  }
+
+  if (db) {
+    try {
+      await deleteDoc(doc(db, 'redirects', id));
+    } catch (err) {
+      console.error('Error deleting redirect rule:', err);
+    }
+  }
+
+  await logActivity({
+    action: `Deleted Redirect: ${target?.from || id}`,
+    user: userEmail,
+    resourceType: 'redirect',
+    resourceId: id,
+  });
+}
+
+// 14. 100-Article SEO Editorial Plan
+export async function getEditorialPlan(): Promise<EditorialArticleItem[]> {
+  try {
+    if (db) {
+      const snap = await getDocs(collection(db, 'editorialPlan'));
+      if (!snap.empty) {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })) as EditorialArticleItem[];
+        items.sort((a, b) => a.id.localeCompare(b.id));
+        localStorage.setItem(LOCAL_STORAGE_KEYS.EDITORIAL, JSON.stringify(items));
+        return items;
+      }
+    }
+  } catch (err) {
+    console.warn('Firestore editorial plan fallback:', err);
+  }
+
+  const cached = localStorage.getItem(LOCAL_STORAGE_KEYS.EDITORIAL);
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached) as EditorialArticleItem[];
+      if (parsed.length > 0) return parsed;
+    } catch (_) {}
+  }
+  return INITIAL_EDITORIAL_PLAN;
+}
+
+export async function saveEditorialItem(item: EditorialArticleItem, userEmail: string = 'admin'): Promise<void> {
+  const all = await getEditorialPlan();
+  const updatedItem: EditorialArticleItem = {
+    ...item,
+    updatedAt: new Date().toISOString().split('T')[0],
+  };
+  const existingIdx = all.findIndex(e => e.id === updatedItem.id);
+  const updated = existingIdx >= 0
+    ? all.map(e => e.id === updatedItem.id ? updatedItem : e)
+    : [updatedItem, ...all];
+  localStorage.setItem(LOCAL_STORAGE_KEYS.EDITORIAL, JSON.stringify(updated));
+
+  if (db) {
+    try {
+      await setDoc(doc(db, 'editorialPlan', updatedItem.id), updatedItem, { merge: true });
+    } catch (err) {
+      console.error('Error saving editorial item:', err);
+    }
+  }
+
+  await logActivity({
+    action: `Updated Editorial Item: ${updatedItem.title}`,
+    user: userEmail,
+    resourceType: 'blog',
+    resourceId: updatedItem.id,
+    details: `Status: ${updatedItem.status}`,
+  });
+}
+

@@ -70,7 +70,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       });
     } catch (err: any) {
       setLoading(false);
-      setError('An error occurred while transmitting your inquiry. Please email contact@qiffie.com directly.');
+      setError('An error occurred while transmitting your inquiry. Please email inquiry@qiffie.com directly.');
     }
   };
 
@@ -116,8 +116,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   <Mail className="w-5 h-5 text-blue-600 shrink-0" />
                   <div>
                     <div className="font-bold text-slate-900">Executive Inquiries</div>
-                    <a href={`mailto:${settings.email || 'contact@qiffie.com'}`} className="text-blue-600 hover:underline">
-                      {settings.email || 'contact@qiffie.com'}
+                    <a href={`mailto:${settings.email || 'inquiry@qiffie.com'}`} className="text-blue-600 hover:underline">
+                      {settings.email || 'inquiry@qiffie.com'}
                     </a>
                   </div>
                 </div>

@@ -67,6 +67,12 @@ import {
 } from '../lib/firebase';
 import { initialPortfolio, initialBlogPosts, initialSettings } from '../lib/initialData';
 import { SEOHead } from '../components/common/SEOHead';
+import {
+  PageBuilderPanel,
+  SeoAuditPanel,
+  EditorialPlanPanel,
+  RedirectsManagerPanel,
+} from '../components/admin/AdminEnterpriseModules';
 
 interface AdminPageProps {
   onNavigate: (path: string) => void;
@@ -80,7 +86,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'leads' | 'jobs' | 'newsletters' | 'contact' | 'portfolio' | 'blog' | 'database'>('leads');
+  const [activeTab, setActiveTab] = useState<'leads' | 'jobs' | 'newsletters' | 'contact' | 'portfolio' | 'blog' | 'pages' | 'seo' | 'editorial' | 'redirects' | 'database'>('leads');
 
   // Data states
   const [leads, setLeads] = useState<LeadInquiry[]>([]);
@@ -413,56 +419,56 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#07090E] pt-32 pb-24 text-slate-100 flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAFAFC] pt-32 pb-24 text-slate-900 flex items-center justify-center">
         <SEOHead
           title="Admin Authentication | Qiffie Technologies"
           description="Restricted Administrator Console for Qiffie Technologies."
         />
 
-        <div className="max-w-md w-full mx-4 p-8 rounded-3xl bg-[#0B0F19] border border-slate-800 shadow-2xl space-y-6">
-          <div className="w-12 h-12 rounded-2xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mx-auto">
+        <div className="max-w-md w-full mx-4 p-8 rounded-3xl bg-white border border-slate-200 shadow-xl space-y-6">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto">
             <Lock className="w-6 h-6" />
           </div>
 
           <div className="text-center space-y-1">
-            <h1 className="text-2xl font-bold text-white">Qiffie Admin Console</h1>
-            <p className="text-xs text-slate-400">Enter master access credential to manage leads and CMS.</p>
+            <h1 className="text-2xl font-bold text-slate-900">Qiffie Admin Console</h1>
+            <p className="text-xs text-slate-500">Enter master access credential to manage leads and CMS.</p>
           </div>
 
           {authError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 text-center">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 text-center">
               {authError}
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Executive Email</label>
+              <label className="text-xs font-semibold text-slate-700">Executive Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ceo@qiffie.com"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-sans"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-sans"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Secure Password</label>
+              <label className="text-xs font-semibold text-slate-700">Secure Password</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-mono"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Authenticate & Access Console</span>
               <ArrowRight className="w-4 h-4" />
@@ -472,7 +478,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           <div className="text-center">
             <button
               onClick={() => onNavigate('/')}
-              className="text-xs text-slate-500 hover:text-slate-400"
+              className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
             >
               ← Return to Public Site
             </button>
@@ -483,7 +489,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#07090E] pt-28 pb-24 text-slate-100">
+    <div className="min-h-screen bg-[#FAFAFC] pt-28 pb-24 text-slate-900">
       <SEOHead
         title="Admin Control Center | Qiffie Technologies"
         description="Internal Management Dashboard for Leads, Inquiries, Job Applications, and CMS."
@@ -492,14 +498,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-[#0B0F19] border border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white">Qiffie Enterprise Console</h1>
-              <div className="text-xs text-slate-400">Firestore Cloud Database Connected • Live Sync Active</div>
+              <h1 className="text-xl font-bold text-slate-900">Qiffie Enterprise Console</h1>
+              <div className="text-xs text-slate-500">Firestore Cloud Database Connected • Live Sync Active</div>
             </div>
           </div>
 
@@ -507,15 +513,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             <button
               onClick={loadAllData}
               disabled={loading}
-              className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors"
+              className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
             </button>
 
             <button
               onClick={handleLogout}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-rose-400 hover:bg-rose-950/30 hover:border-rose-900 transition-colors flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-4 h-4" /> Logout
             </button>
@@ -523,7 +529,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
           {[
             { id: 'leads', label: `Leads (${leads.length})`, icon: Users },
             { id: 'jobs', label: `Jobs (${jobApplications.length})`, icon: Briefcase },
@@ -531,6 +537,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             { id: 'contact', label: 'Contact & Social Links', icon: Phone },
             { id: 'portfolio', label: `Case Studies (${portfolio.length})`, icon: Layers },
             { id: 'blog', label: `Blog Articles (${blogs.length})`, icon: FileText },
+            { id: 'pages', label: 'Page Builder', icon: Layers },
+            { id: 'editorial', label: 'Editorial Plan (100)', icon: FileText },
+            { id: 'seo', label: 'SEO & Heading Audit', icon: ShieldCheck },
+            { id: 'redirects', label: 'Redirects (301)', icon: ArrowRight },
             { id: 'database', label: 'Database & Seed', icon: Database },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -540,8 +550,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
-                    : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                    : 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -555,16 +565,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         {activeTab === 'leads' && (
           <div className="space-y-6">
             {/* Header with real-time status and action tools */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#0B0F19] p-6 rounded-3xl border border-slate-800">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
               <div className="space-y-1">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold text-white">Client Project Inquiries & Form Leads</h2>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="flex items-center gap-3 flex-wrap">
+                  <h2 className="text-xl font-bold text-slate-900">Client Project Inquiries & Form Leads</h2>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Live Firestore Synced
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Every submission from the Contact Page and Project Inquiry modals is captured and synchronized instantly.
                 </p>
               </div>
@@ -573,17 +583,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 <button
                   onClick={handleRefreshLeads}
                   disabled={isRefreshingLeads}
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-slate-900 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                   title="Force re-fetch from Firestore"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingLeads ? 'animate-spin text-blue-400' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingLeads ? 'animate-spin text-blue-600' : ''}`} />
                   <span>{isRefreshingLeads ? 'Syncing...' : 'Refresh'}</span>
                 </button>
 
                 <button
                   onClick={handleSendTestLead}
                   disabled={testLeadStatus === 'sending'}
-                  className="px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-xs font-semibold text-blue-400 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-blue-700 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                   title="Submit a verified test lead to test the pipeline"
                 >
                   <Send className="w-3.5 h-3.5" />
@@ -595,7 +605,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 <button
                   onClick={handleExportLeads}
                   disabled={leads.length === 0}
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-slate-900 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
@@ -605,40 +615,40 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
             {/* Quick Metrics Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-4 rounded-2xl bg-[#0B0F19] border border-slate-800">
-                <span className="text-xs text-slate-400 block mb-1">Total Inquiries</span>
-                <span className="text-2xl font-bold text-white">{leads.length}</span>
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs text-slate-500 block mb-1">Total Inquiries</span>
+                <span className="text-2xl font-bold text-slate-900">{leads.length}</span>
               </div>
-              <div className="p-4 rounded-2xl bg-[#0B0F19] border border-slate-800">
-                <span className="text-xs text-amber-400/90 block mb-1">New / Uncontacted</span>
-                <span className="text-2xl font-bold text-amber-400">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs text-amber-700 block mb-1">New / Uncontacted</span>
+                <span className="text-2xl font-bold text-amber-600">
                   {leads.filter(l => (l.status || 'new').toLowerCase() === 'new').length}
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-[#0B0F19] border border-slate-800">
-                <span className="text-xs text-blue-400/90 block mb-1">In Scoping / Contacted</span>
-                <span className="text-2xl font-bold text-blue-400">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs text-blue-700 block mb-1">In Scoping / Contacted</span>
+                <span className="text-2xl font-bold text-blue-600">
                   {leads.filter(l => ['contacted', 'in_scoping', 'qualified', 'proposal sent'].includes((l.status || '').toLowerCase())).length}
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-[#0B0F19] border border-slate-800">
-                <span className="text-xs text-emerald-400/90 block mb-1">Won / Closed</span>
-                <span className="text-2xl font-bold text-emerald-400">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs text-emerald-700 block mb-1">Won / Closed</span>
+                <span className="text-2xl font-bold text-emerald-600">
                   {leads.filter(l => ['closed', 'won'].includes((l.status || '').toLowerCase())).length}
                 </span>
               </div>
             </div>
 
             {/* Search and Filters */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#0B0F19] p-3 rounded-2xl border border-slate-800">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
               <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search by name, company, email, service..."
                   value={leadsSearchQuery}
                   onChange={(e) => setLeadsSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 transition-colors"
                 />
               </div>
 
@@ -656,7 +666,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       leadsStatusFilter === filter.id
                         ? 'bg-blue-600 text-white'
-                        : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                        : 'bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'
                     }`}
                   >
                     {filter.label}
@@ -683,19 +693,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
               if (leads.length === 0) {
                 return (
-                  <div className="p-16 text-center rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mx-auto">
+                  <div className="p-16 text-center rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mx-auto">
                       <Users className="w-6 h-6" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-bold text-white">No Inquiries in Database Yet</h3>
-                      <p className="text-xs text-slate-400 max-w-md mx-auto">
+                      <h3 className="text-base font-bold text-slate-900">No Inquiries in Database Yet</h3>
+                      <p className="text-xs text-slate-500 max-w-md mx-auto">
                         Inquiries submitted from the website forms will populate here automatically in real time.
                       </p>
                     </div>
                     <button
                       onClick={handleSendTestLead}
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Send Sample Inquiry to Test</span>
@@ -706,7 +716,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
               if (filteredLeads.length === 0) {
                 return (
-                  <div className="p-12 text-center rounded-3xl bg-[#0B0F19] border border-slate-800 text-slate-400 text-xs">
+                  <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 text-xs shadow-sm">
                     No leads matching "{leadsSearchQuery}" with status "{leadsStatusFilter}".
                   </div>
                 );
@@ -724,14 +734,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     return (
                       <div
                         key={lead.id}
-                        className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 hover:border-slate-700 transition-all space-y-4 shadow-sm"
+                        className="p-6 rounded-3xl bg-white border border-slate-200 hover:border-slate-300 transition-all space-y-4 shadow-sm"
                       >
                         {/* Header Row */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                           <div className="space-y-1">
-                            <div className="flex items-center gap-3">
-                              <span className="text-lg font-bold text-white">{lead.name}</span>
-                              <span className="px-2.5 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold">
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <span className="text-lg font-bold text-slate-900">{lead.name}</span>
+                              <span className="px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
                                 {lead.company || 'Enterprise Client'}
                               </span>
                               {lead.country && (
@@ -741,7 +751,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                               )}
                             </div>
                             <div className="flex items-center gap-3 text-[11px] text-slate-500">
-                              <span>Source: <code className="text-slate-400">{lead.sourcePage || '/contact'}</code></span>
+                              <span>Source: <code className="text-slate-700">{lead.sourcePage || '/contact'}</code></span>
                               {lead.referralSource && <span>• Ref: {lead.referralSource}</span>}
                             </div>
                           </div>
@@ -755,14 +765,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                             <select
                               value={statusStr}
                               onChange={(e) => handleStatusChange(lead.id!, e.target.value)}
-                              className={`text-xs font-semibold px-3 py-1.5 rounded-lg border bg-slate-900 cursor-pointer focus:outline-none ${
+                              className={`text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${
                                 statusStr === 'new'
-                                  ? 'text-amber-400 border-amber-500/30'
+                                  ? 'bg-amber-50 text-amber-700 border-amber-200'
                                   : statusStr === 'contacted'
-                                  ? 'text-blue-400 border-blue-500/30'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
                                   : statusStr === 'in_scoping' || statusStr === 'proposal sent'
-                                  ? 'text-indigo-400 border-indigo-500/30'
-                                  : 'text-emerald-400 border-emerald-500/30'
+                                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               }`}
                             >
                               <option value="new">● New Inquiry</option>
@@ -775,44 +785,44 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
                         {/* Details Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                             <span className="text-slate-500 block mb-0.5">Corporate Email:</span>
                             <a
                               href={`mailto:${lead.email}?subject=Qiffie%20Technologies%20Architecture%20Consultation`}
-                              className="text-blue-400 hover:underline font-semibold flex items-center gap-1 break-all"
+                              className="text-blue-600 hover:underline font-semibold flex items-center gap-1 break-all"
                             >
                               <Mail className="w-3.5 h-3.5 shrink-0" />
                               {lead.email}
                             </a>
                           </div>
 
-                          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                             <span className="text-slate-500 block mb-0.5">Direct Phone:</span>
                             {lead.phone ? (
-                              <a href={`tel:${lead.phone}`} className="text-slate-200 hover:text-white font-semibold flex items-center gap-1">
-                                <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                              <a href={`tel:${lead.phone}`} className="text-slate-800 hover:text-slate-900 font-semibold flex items-center gap-1">
+                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                 {lead.phone}
                               </a>
                             ) : (
-                              <span className="text-slate-500">Not provided</span>
+                              <span className="text-slate-400">Not provided</span>
                             )}
                           </div>
 
-                          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                             <span className="text-slate-500 block mb-0.5">Technical Discipline:</span>
-                            <span className="text-slate-200 font-semibold">{serviceName}</span>
+                            <span className="text-slate-800 font-semibold">{serviceName}</span>
                           </div>
 
-                          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                             <span className="text-slate-500 block mb-0.5">Budget & Timeline:</span>
-                            <span className="text-emerald-400 font-semibold">
-                              {budgetValue} <span className="text-slate-400 font-normal">({timelineValue})</span>
+                            <span className="text-emerald-700 font-semibold">
+                              {budgetValue} <span className="text-slate-500 font-normal">({timelineValue})</span>
                             </span>
                           </div>
                         </div>
 
                         {/* Project Message */}
-                        <div className="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-slate-300 space-y-1">
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
                           <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                             Executive Project Brief:
                           </div>
@@ -824,7 +834,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           <div className="flex items-center gap-2">
                             <a
                               href={`mailto:${lead.email}?subject=Follow-up:%20Qiffie%20Technologies%20Project%20Inquiry&body=Hi%20${encodeURIComponent(lead.name)},%0A%0AThank%20you%20for%20reaching%20out%20to%20Qiffie%20Technologies%20regarding%20${encodeURIComponent(serviceName)}.`}
-                              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
                             >
                               <Mail className="w-3 h-3" />
                               Reply via Email
@@ -833,7 +843,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                             {lead.phone && (
                               <a
                                 href={`tel:${lead.phone}`}
-                                className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                                className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors"
                               >
                                 <Phone className="w-3 h-3" />
                                 Call Client
@@ -843,7 +853,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
                           <button
                             onClick={() => handleDeleteLead(lead.id!)}
-                            className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                             title="Delete Lead"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -862,26 +872,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         {/* TAB 2: JOBS */}
         {activeTab === 'jobs' && (
           <div className="space-y-4">
-            <h2 className="text-xl font-bold text-white">Candidate Job Applications</h2>
+            <h2 className="text-xl font-bold text-slate-900">Candidate Job Applications</h2>
 
             {jobApplications.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-[#0B0F19] border border-slate-800 text-slate-500">
+              <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 shadow-sm">
                 No job applications received yet.
               </div>
             ) : (
               <div className="space-y-4">
                 {jobApplications.map((app) => (
-                  <div key={app.id} className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div key={app.id} className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                       <div>
-                        <span className="text-base font-bold text-white mr-2">{app.applicantName}</span>
-                        <span className="text-xs text-blue-400 font-semibold">Applied for: {app.jobTitle}</span>
+                        <span className="text-base font-bold text-slate-900 mr-2">{app.applicantName}</span>
+                        <span className="text-xs text-blue-600 font-semibold">Applied for: {app.jobTitle}</span>
                       </div>
 
                       <select
                         value={app.status}
                         onChange={(e) => handleJobStatusChange(app.id, e.target.value)}
-                        className="text-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300"
+                        className="text-xs px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 cursor-pointer focus:outline-none focus:border-blue-600"
                       >
                         <option value="new">New</option>
                         <option value="reviewing">Reviewing</option>
@@ -894,18 +904,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
                         <span className="text-slate-500 block">Email:</span>
-                        <a href={`mailto:${app.applicantEmail}`} className="text-blue-400 hover:underline">{app.applicantEmail}</a>
+                        <a href={`mailto:${app.applicantEmail}`} className="text-blue-600 hover:underline font-medium">{app.applicantEmail}</a>
                       </div>
                       <div>
                         <span className="text-slate-500 block">Portfolio / Resume Link:</span>
-                        <a href={app.resumeUrl} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline flex items-center gap-1">
+                        <a href={app.resumeUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline font-medium flex items-center gap-1">
                           {app.resumeUrl} <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
                     </div>
 
                     {app.coverLetter && (
-                      <div className="p-3 bg-slate-950 rounded-xl text-xs text-slate-300 border border-slate-800">
+                      <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 border border-slate-200">
                         {app.coverLetter}
                       </div>
                     )}
@@ -919,15 +929,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         {/* TAB 3: NEWSLETTERS */}
         {activeTab === 'newsletters' && (
           <div className="space-y-4">
-            <h2 className="text-xl font-bold text-white">Technical Newsletter Subscribers</h2>
-            <div className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-3">
+            <h2 className="text-xl font-bold text-slate-900">Technical Newsletter Subscribers</h2>
+            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
               {newsletters.length === 0 ? (
                 <div className="text-slate-500 text-xs text-center py-6">No newsletter subscribers yet.</div>
               ) : (
                 <div className="space-y-2">
                   {newsletters.map((n) => (
-                    <div key={n.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-                      <span className="font-mono text-blue-400 font-semibold">{n.email}</span>
+                    <div key={n.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                      <span className="font-mono text-blue-600 font-semibold">{n.email}</span>
                       <span className="text-slate-500">{new Date(n.subscribedAt).toLocaleDateString()}</span>
                     </div>
                   ))}
@@ -941,13 +951,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         {activeTab === 'contact' && (
           <div className="space-y-8">
             {/* Action Bar Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-[#0B0F19] border border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
               <div>
                 <div className="flex items-center gap-2">
-                  <Phone className="w-5 h-5 text-blue-400" />
-                  <h2 className="text-xl font-bold text-white">Contact Details & Social Media CMS</h2>
+                  <Phone className="w-5 h-5 text-blue-600" />
+                  <h2 className="text-xl font-bold text-slate-900">Contact Details & Social Media CMS</h2>
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Update public contact info, global HQ address, phone numbers, and live social media channels. Changes sync live across the entire website and cloud database.
                 </p>
               </div>
@@ -956,7 +966,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={handleResetSettingsToDefault}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-400 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer"
                 >
                   Reset Defaults
                 </button>
@@ -964,7 +974,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   type="button"
                   onClick={() => handleSaveSettings()}
                   disabled={settingsSaveStatus === 'saving'}
-                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-lg shadow-blue-600/30 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                 >
                   {settingsSaveStatus === 'saving' ? (
                     <>
@@ -973,7 +983,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     </>
                   ) : settingsSaveStatus === 'saved' ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-300" />
+                      <Check className="w-4 h-4 text-emerald-200" />
                       Saved & Synced!
                     </>
                   ) : (
@@ -988,14 +998,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
             {/* Notification Banner */}
             {settingsSaveStatus === 'saved' && (
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3 text-xs text-emerald-300">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-xs text-emerald-800">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
                 <span>{settingsMessage || 'Contact details and social media links successfully saved and published!'}</span>
               </div>
             )}
             {settingsSaveStatus === 'error' && (
-              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-3 text-xs text-rose-300">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-xs text-rose-800">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                 <span>{settingsMessage || 'Failed to save changes. Please try again.'}</span>
               </div>
             )}
@@ -1003,17 +1013,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Form Column 1: Contact Details */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-5">
-                  <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-                    <Building className="w-4 h-4 text-blue-400" />
-                    <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
+                  <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+                    <Building className="w-4 h-4 text-blue-600" />
+                    <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                       Corporate & Direct Contact Information
                     </h3>
                   </div>
 
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Company Name
                       </label>
                       <input
@@ -1021,78 +1031,78 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                         value={settings.companyName || ''}
                         onChange={(e) => handleUpdateContactField('companyName', e.target.value)}
                         placeholder="Qiffie Technologies"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                           Executive Email
                         </label>
                         <div className="relative">
-                          <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                          <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                           <input
                             type="email"
                             value={settings.email || ''}
                             onChange={(e) => handleUpdateContactField('email', e.target.value)}
-                            placeholder="contact@qiffie.com"
-                            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                            placeholder="inquiry@qiffie.com"
+                            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                           Direct Phone Number
                         </label>
                         <div className="relative">
-                          <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                          <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                           <input
                             type="text"
                             value={settings.phone || ''}
                             onChange={(e) => handleUpdateContactField('phone', e.target.value)}
                             placeholder="+1 (800) 743-3438"
-                            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                           />
                         </div>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Global Headquarters Address
                       </label>
                       <div className="relative">
-                        <MapPin className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                        <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                         <textarea
                           rows={2}
                           value={settings.address || ''}
                           onChange={(e) => handleUpdateContactField('address', e.target.value)}
                           placeholder="One World Trade Center, Suite 8500, New York, NY 10007, United States"
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Operating Hours & Client SLA
                       </label>
                       <div className="relative">
-                        <Clock className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                        <Clock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                         <textarea
                           rows={2}
                           value={settings.businessHours || ''}
                           onChange={(e) => handleUpdateContactField('businessHours', e.target.value)}
                           placeholder="Monday – Friday: 8:00 AM – 8:00 PM EST (24/7 Emergency Support for Retained Clients)"
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Company Tagline / Brief Description
                       </label>
                       <textarea
@@ -1100,7 +1110,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                         value={settings.description || ''}
                         onChange={(e) => handleUpdateContactField('description', e.target.value)}
                         placeholder="Qiffie Technologies designs and engineers high-performance web applications, cloud infrastructure, AI systems, and digital experiences for ambitious enterprises."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
                   </div>
@@ -1109,15 +1119,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
               {/* Form Column 2: Social Media Links */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2">
-                      <Share2 className="w-4 h-4 text-blue-400" />
-                      <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                      <Share2 className="w-4 h-4 text-blue-600" />
+                      <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                         Social Media Channels
                       </h3>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-mono">
+                    <span className="text-[11px] text-slate-500 font-mono">
                       {(settings.socialLinks || []).filter(s => s.isEnabled).length} active
                     </span>
                   </div>
@@ -1125,7 +1135,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   {/* Existing Social Links */}
                   <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
                     {(settings.socialLinks || []).length === 0 ? (
-                      <div className="p-6 text-center rounded-2xl bg-slate-950 border border-slate-800 text-slate-500 text-xs">
+                      <div className="p-6 text-center rounded-2xl bg-slate-50 border border-slate-200 text-slate-500 text-xs">
                         No social media channels added yet. Add your first profile below.
                       </div>
                     ) : (
@@ -1134,13 +1144,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           key={social.id}
                           className={`p-3.5 rounded-2xl border transition-all ${
                             social.isEnabled
-                              ? 'bg-slate-950/80 border-slate-800'
-                              : 'bg-slate-950/40 border-slate-800/40 opacity-60'
+                              ? 'bg-slate-50 border-slate-200'
+                              : 'bg-slate-50/50 border-slate-200/60 opacity-60'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-3 mb-2">
                             <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400">
+                              <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-blue-600">
                                 {social.platform.toLowerCase() === 'linkedin' && <Linkedin className="w-3.5 h-3.5" />}
                                 {(social.platform.toLowerCase() === 'twitter' || social.platform.toLowerCase() === 'x') && <Twitter className="w-3.5 h-3.5" />}
                                 {social.platform.toLowerCase() === 'github' && <Github className="w-3.5 h-3.5" />}
@@ -1155,7 +1165,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                                 type="text"
                                 value={social.name}
                                 onChange={(e) => handleUpdateSocialLink(social.id, 'name', e.target.value)}
-                                className="text-xs font-bold text-white bg-transparent border-b border-transparent hover:border-slate-700 focus:border-blue-500 focus:outline-none px-1"
+                                className="text-xs font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-600 focus:outline-none px-1"
                                 placeholder="Platform Name"
                               />
                             </div>
@@ -1167,8 +1177,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                                 onClick={() => handleToggleSocialLink(social.id)}
                                 className={`px-2 py-0.5 rounded-full text-[10px] font-semibold transition-colors cursor-pointer ${
                                   social.isEnabled
-                                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                    : 'bg-slate-800 text-slate-500 border border-slate-700'
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : 'bg-slate-200 text-slate-600 border border-slate-300'
                                 }`}
                               >
                                 {social.isEnabled ? 'Enabled' : 'Disabled'}
@@ -1180,7 +1190,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                                   href={social.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                                  className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors"
                                   title="Test URL in new tab"
                                 >
                                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1191,7 +1201,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteSocialLink(social.id)}
-                                className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title="Remove Social Link"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1205,7 +1215,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                               value={social.url}
                               onChange={(e) => handleUpdateSocialLink(social.id, 'url', e.target.value)}
                               placeholder="https://"
-                              className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                              className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                             />
                           </div>
                         </div>
@@ -1214,18 +1224,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   </div>
 
                   {/* Add New Social Channel */}
-                  <form onSubmit={handleAddSocialLink} className="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-3">
-                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <Plus className="w-3.5 h-3.5 text-blue-400" /> Add New Social Media Profile
+                  <form onSubmit={handleAddSocialLink} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <Plus className="w-3.5 h-3.5 text-blue-600" /> Add New Social Media Profile
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] text-slate-400 mb-1">Platform</label>
+                        <label className="block text-[11px] text-slate-600 mb-1">Platform</label>
                         <select
                           value={newSocialPlatform}
                           onChange={(e) => setNewSocialPlatform(e.target.value as any)}
-                          className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
                         >
                           <option value="linkedin">LinkedIn</option>
                           <option value="twitter">X / Twitter</option>
@@ -1238,19 +1248,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] text-slate-400 mb-1">Display Label (Optional)</label>
+                        <label className="block text-[11px] text-slate-600 mb-1">Display Label (Optional)</label>
                         <input
                           type="text"
                           value={newSocialName}
                           onChange={(e) => setNewSocialName(e.target.value)}
                           placeholder="e.g. Qiffie Engineering"
-                          className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">Profile / Channel URL</label>
+                      <label className="block text-[11px] text-slate-600 mb-1">Profile / Channel URL</label>
                       <div className="flex gap-2">
                         <input
                           type="url"
@@ -1258,11 +1268,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                           value={newSocialUrl}
                           onChange={(e) => setNewSocialUrl(e.target.value)}
                           placeholder="https://linkedin.com/company/qiffie"
-                          className="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                          className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                         />
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white cursor-pointer transition-colors shadow-sm"
+                          className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white cursor-pointer transition-colors shadow-sm"
                         >
                           Add Link
                         </button>
@@ -1274,59 +1284,59 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* LIVE PUBLIC PREVIEW SECTION */}
-            <div className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div className="flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-emerald-400" />
-                  <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                  <Eye className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                     Live Public Website Preview
                   </h3>
                 </div>
-                <span className="text-[11px] text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 font-medium">
+                <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-medium">
                   Real-time Visual Preview
                 </span>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Preview 1: Contact Card */}
-                <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                   <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Preview: Contact Page HQ Card (/contact)
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#0B0F19] border border-slate-800 space-y-4">
-                    <h4 className="text-base font-bold text-white">{settings.companyName || 'Qiffie Technologies'}</h4>
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+                    <h4 className="text-base font-bold text-slate-900">{settings.companyName || 'Qiffie Technologies'}</h4>
 
                     <div className="space-y-3 text-xs">
-                      <div className="flex items-start gap-2.5 text-slate-300">
-                        <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2.5 text-slate-600">
+                        <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-semibold text-white block">Global Headquarters</span>
-                          <span className="text-slate-400">{settings.address || 'Address not configured'}</span>
+                          <span className="font-semibold text-slate-900 block">Global Headquarters</span>
+                          <span className="text-slate-600">{settings.address || 'Address not configured'}</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2.5 text-slate-300">
-                        <Mail className="w-4 h-4 text-blue-400 shrink-0" />
+                      <div className="flex items-center gap-2.5 text-slate-600">
+                        <Mail className="w-4 h-4 text-blue-600 shrink-0" />
                         <div>
-                          <span className="font-semibold text-white block">Executive Inquiries</span>
-                          <span className="text-blue-400">{settings.email || 'Email not configured'}</span>
+                          <span className="font-semibold text-slate-900 block">Executive Inquiries</span>
+                          <span className="text-blue-600">{settings.email || 'Email not configured'}</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2.5 text-slate-300">
-                        <Phone className="w-4 h-4 text-blue-400 shrink-0" />
+                      <div className="flex items-center gap-2.5 text-slate-600">
+                        <Phone className="w-4 h-4 text-blue-600 shrink-0" />
                         <div>
-                          <span className="font-semibold text-white block">Direct Line</span>
-                          <span className="text-slate-300">{settings.phone || 'Phone not configured'}</span>
+                          <span className="font-semibold text-slate-900 block">Direct Line</span>
+                          <span className="text-slate-700">{settings.phone || 'Phone not configured'}</span>
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-2.5 text-slate-300">
-                        <Clock className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2.5 text-slate-600">
+                        <Clock className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-semibold text-white block">Operating Schedule</span>
-                          <span className="text-slate-400">{settings.businessHours || 'Operating hours not configured'}</span>
+                          <span className="font-semibold text-slate-900 block">Operating Schedule</span>
+                          <span className="text-slate-600">{settings.businessHours || 'Operating hours not configured'}</span>
                         </div>
                       </div>
                     </div>
@@ -1334,39 +1344,39 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 </div>
 
                 {/* Preview 2: Footer Card */}
-                <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                   <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Preview: Public Footer Bar (All Pages)
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#0B0F19] border border-slate-800 space-y-4">
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+                    <p className="text-xs text-slate-600 leading-relaxed">
                       {settings.description || 'Company description...'}
                     </p>
 
-                    <div className="pt-2 border-t border-slate-800">
-                      <div className="text-[11px] text-slate-400 mb-2 font-medium">Enabled Social Media Links:</div>
+                    <div className="pt-2 border-t border-slate-200">
+                      <div className="text-[11px] text-slate-500 mb-2 font-medium">Enabled Social Media Links:</div>
                       <div className="flex flex-wrap items-center gap-2">
                         {(settings.socialLinks || []).filter(s => s.isEnabled && s.url).length === 0 ? (
-                          <span className="text-xs text-slate-500 italic">No enabled social links to display.</span>
+                          <span className="text-xs text-slate-400 italic">No enabled social links to display.</span>
                         ) : (
                           (settings.socialLinks || [])
                             .filter(s => s.isEnabled && s.url)
                             .map((social) => (
                               <div
                                 key={social.id}
-                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300"
+                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700"
                               >
-                                {social.platform.toLowerCase() === 'linkedin' && <Linkedin className="w-3.5 h-3.5 text-blue-400" />}
-                                {(social.platform.toLowerCase() === 'twitter' || social.platform.toLowerCase() === 'x') && <Twitter className="w-3.5 h-3.5 text-blue-400" />}
-                                {social.platform.toLowerCase() === 'github' && <Github className="w-3.5 h-3.5 text-slate-200" />}
-                                {social.platform.toLowerCase() === 'instagram' && <Instagram className="w-3.5 h-3.5 text-pink-400" />}
-                                {social.platform.toLowerCase() === 'youtube' && <Youtube className="w-3.5 h-3.5 text-rose-500" />}
-                                {social.platform.toLowerCase() === 'facebook' && <Facebook className="w-3.5 h-3.5 text-blue-500" />}
+                                {social.platform.toLowerCase() === 'linkedin' && <Linkedin className="w-3.5 h-3.5 text-blue-600" />}
+                                {(social.platform.toLowerCase() === 'twitter' || social.platform.toLowerCase() === 'x') && <Twitter className="w-3.5 h-3.5 text-blue-500" />}
+                                {social.platform.toLowerCase() === 'github' && <Github className="w-3.5 h-3.5 text-slate-800" />}
+                                {social.platform.toLowerCase() === 'instagram' && <Instagram className="w-3.5 h-3.5 text-pink-600" />}
+                                {social.platform.toLowerCase() === 'youtube' && <Youtube className="w-3.5 h-3.5 text-rose-600" />}
+                                {social.platform.toLowerCase() === 'facebook' && <Facebook className="w-3.5 h-3.5 text-blue-700" />}
                                 {!['linkedin', 'twitter', 'x', 'github', 'instagram', 'youtube', 'facebook'].includes(social.platform.toLowerCase()) && (
-                                  <Globe className="w-3.5 h-3.5 text-slate-400" />
+                                  <Globe className="w-3.5 h-3.5 text-slate-500" />
                                 )}
-                                <span className="font-semibold text-white">{social.name}</span>
+                                <span className="font-semibold text-slate-900">{social.name}</span>
                               </div>
                             ))
                         )}
@@ -1383,7 +1393,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         {activeTab === 'portfolio' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">Case Studies & Flagship Projects CMS</h2>
+              <h2 className="text-xl font-bold text-slate-900">Case Studies & Flagship Projects CMS</h2>
               <button
                 onClick={() => setEditingProject({
                   title: '',
@@ -1401,7 +1411,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   solution: '',
                   isFeatured: true,
                 })}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-blue-600/30"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-blue-600/20"
               >
                 <Plus className="w-4 h-4" /> Add Case Study
               </button>
@@ -1410,27 +1420,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             {/* Case studies list */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {portfolio.map((proj) => (
-                <div key={proj.id} className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-4 flex flex-col justify-between">
+                <div key={proj.id} className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-blue-400">{proj.industry}</span>
+                      <span className="text-xs font-semibold text-blue-600">{proj.industry}</span>
                       <span className="text-xs text-slate-500">{proj.client}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-white">{proj.title}</h3>
-                    <p className="text-xs text-slate-400 line-clamp-2">{proj.tagline}</p>
+                    <h3 className="text-lg font-bold text-slate-900">{proj.title}</h3>
+                    <p className="text-xs text-slate-600 line-clamp-2">{proj.tagline}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+                  <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
                     <button
                       onClick={() => setEditingProject(proj)}
-                      className="text-xs text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-blue-600 hover:underline flex items-center gap-1 cursor-pointer font-semibold"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> Edit Project
                     </button>
 
                     <button
                       onClick={() => onNavigate(`/portfolio/${proj.slug}`)}
-                      className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
                     >
                       View Live <ExternalLink className="w-3 h-3" />
                     </button>
@@ -1441,108 +1451,108 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
             {/* Editing modal */}
             {editingProject && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-                <div className="bg-[#0B0F19] border border-slate-800 rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-4">
-                  <h3 className="text-xl font-bold text-white">
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+                <div className="bg-white border border-slate-200 shadow-2xl rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-4">
+                  <h3 className="text-xl font-bold text-slate-900">
                     {editingProject.id ? 'Edit Case Study' : 'Create New Case Study'}
                   </h3>
 
                   <form onSubmit={handleSaveProject} className="space-y-4 text-xs">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Title *</label>
+                        <label className="text-slate-700 font-semibold">Title *</label>
                         <input
                           type="text"
                           required
                           value={editingProject.title || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, title: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Slug (URL) *</label>
+                        <label className="text-slate-700 font-semibold">Slug (URL) *</label>
                         <input
                           type="text"
                           required
                           value={editingProject.slug || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, slug: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white font-mono"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Client Name</label>
+                        <label className="text-slate-700 font-semibold">Client Name</label>
                         <input
                           type="text"
                           value={editingProject.client || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, client: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Industry</label>
+                        <label className="text-slate-700 font-semibold">Industry</label>
                         <input
                           type="text"
                           value={editingProject.industry || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, industry: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-semibold">Tagline</label>
+                      <label className="text-slate-700 font-semibold">Tagline</label>
                       <input
                         type="text"
                         value={editingProject.tagline || ''}
                         onChange={(e) => setEditingProject({ ...editingProject, tagline: e.target.value })}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-semibold">Cover Image URL</label>
+                      <label className="text-slate-700 font-semibold">Cover Image URL</label>
                       <input
                         type="url"
                         value={editingProject.coverImage || ''}
                         onChange={(e) => setEditingProject({ ...editingProject, coverImage: e.target.value })}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white font-mono"
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-semibold">Architectural Challenge</label>
+                      <label className="text-slate-700 font-semibold">Architectural Challenge</label>
                       <textarea
                         rows={3}
                         value={editingProject.challenge || ''}
                         onChange={(e) => setEditingProject({ ...editingProject, challenge: e.target.value })}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-semibold">Engineered Solution</label>
+                      <label className="text-slate-700 font-semibold">Engineered Solution</label>
                       <textarea
                         rows={3}
                         value={editingProject.solution || ''}
                         onChange={(e) => setEditingProject({ ...editingProject, solution: e.target.value })}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                       <button
                         type="button"
                         onClick={() => setEditingProject(null)}
-                        className="px-4 py-2 bg-slate-900 text-slate-400 rounded-xl"
+                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl cursor-pointer transition-colors"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30"
+                        className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-600/20 cursor-pointer transition-colors"
                       >
                         Save Case Study
                       </button>
@@ -1558,7 +1568,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         {activeTab === 'blog' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">Engineering Articles & Dispatches CMS</h2>
+              <h2 className="text-xl font-bold text-slate-900">Engineering Articles & Dispatches CMS</h2>
               <button
                 onClick={() => setEditingPost({
                   title: '',
@@ -1571,7 +1581,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   isPublished: true,
                   coverImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
                 })}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-lg shadow-blue-600/30"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-blue-600/20"
               >
                 <Plus className="w-4 h-4" /> Create Article
               </button>
@@ -1579,23 +1589,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {blogs.map((post) => (
-                <div key={post.id} className="p-6 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-3 flex flex-col justify-between">
+                <div key={post.id} className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <span className="text-xs font-semibold text-blue-400">{post.category}</span>
-                    <h3 className="text-lg font-bold text-white">{post.title}</h3>
-                    <p className="text-xs text-slate-400 line-clamp-2">{post.excerpt}</p>
+                    <span className="text-xs font-semibold text-blue-600">{post.category}</span>
+                    <h3 className="text-lg font-bold text-slate-900">{post.title}</h3>
+                    <p className="text-xs text-slate-600 line-clamp-2">{post.excerpt}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+                  <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
                     <button
                       onClick={() => setEditingPost(post)}
-                      className="text-xs text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-blue-600 hover:underline flex items-center gap-1 cursor-pointer font-semibold"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> Edit Article
                     </button>
                     <button
                       onClick={() => onNavigate(`/blog/${post.slug}`)}
-                      className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
                     >
                       View Live <ExternalLink className="w-3 h-3" />
                     </button>
@@ -1606,88 +1616,88 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
 
             {/* Editing modal for blog */}
             {editingPost && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-                <div className="bg-[#0B0F19] border border-slate-800 rounded-3xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto space-y-4">
-                  <h3 className="text-xl font-bold text-white">
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+                <div className="bg-white border border-slate-200 shadow-2xl rounded-3xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto space-y-4">
+                  <h3 className="text-xl font-bold text-slate-900">
                     {editingPost.id ? 'Edit Article' : 'Draft New Article'}
                   </h3>
 
                   <form onSubmit={handleSaveBlog} className="space-y-4 text-xs">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Title *</label>
+                        <label className="text-slate-700 font-semibold">Title *</label>
                         <input
                           type="text"
                           required
                           value={editingPost.title || ''}
                           onChange={(e) => setEditingPost({ ...editingPost, title: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Slug (URL) *</label>
+                        <label className="text-slate-700 font-semibold">Slug (URL) *</label>
                         <input
                           type="text"
                           required
                           value={editingPost.slug || ''}
                           onChange={(e) => setEditingPost({ ...editingPost, slug: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white font-mono"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Category</label>
+                        <label className="text-slate-700 font-semibold">Category</label>
                         <input
                           type="text"
                           value={editingPost.category || ''}
                           onChange={(e) => setEditingPost({ ...editingPost, category: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-semibold">Read Time (e.g. 7 min read)</label>
+                        <label className="text-slate-700 font-semibold">Read Time (e.g. 7 min read)</label>
                         <input
                           type="text"
                           value={editingPost.readTime || ''}
                           onChange={(e) => setEditingPost({ ...editingPost, readTime: e.target.value })}
-                          className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-semibold">Excerpt</label>
+                      <label className="text-slate-700 font-semibold">Excerpt</label>
                       <textarea
                         rows={2}
                         value={editingPost.excerpt || ''}
                         onChange={(e) => setEditingPost({ ...editingPost, excerpt: e.target.value })}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-semibold">Full Markdown Content</label>
+                      <label className="text-slate-700 font-semibold">Full Markdown Content</label>
                       <textarea
                         rows={10}
                         value={editingPost.content || ''}
                         onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white font-mono"
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-blue-600"
                       />
                     </div>
 
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                       <button
                         type="button"
                         onClick={() => setEditingPost(null)}
-                        className="px-4 py-2 bg-slate-900 text-slate-400 rounded-xl"
+                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl cursor-pointer transition-colors"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30"
+                        className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-600/20 cursor-pointer transition-colors"
                       >
                         Publish Article
                       </button>
@@ -1699,32 +1709,52 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           </div>
         )}
 
+        {/* TAB: BLOCK-BASED PAGE BUILDER */}
+        {activeTab === 'pages' && (
+          <PageBuilderPanel onNavigate={onNavigate} userEmail={email || 'admin'} />
+        )}
+
+        {/* TAB: 100-ARTICLE EDITORIAL PLAN */}
+        {activeTab === 'editorial' && (
+          <EditorialPlanPanel onNavigate={onNavigate} userEmail={email || 'admin'} />
+        )}
+
+        {/* TAB: SEO & HEADING AUDITOR */}
+        {activeTab === 'seo' && (
+          <SeoAuditPanel onNavigate={onNavigate} userEmail={email || 'admin'} />
+        )}
+
+        {/* TAB: REDIRECTS MANAGER */}
+        {activeTab === 'redirects' && (
+          <RedirectsManagerPanel onNavigate={onNavigate} userEmail={email || 'admin'} />
+        )}
+
         {/* TAB 6: DATABASE & SEED */}
         {activeTab === 'database' && (
-          <div className="p-8 rounded-3xl bg-[#0B0F19] border border-slate-800 space-y-6">
+          <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-white">Firestore Cloud Database Management</h2>
-              <p className="text-xs text-slate-400">
-                Synchronize production content with Firebase Firestore database collections (<code className="text-blue-400">portfolio</code>, <code className="text-blue-400">blog</code>, <code className="text-blue-400">jobs</code>, <code className="text-blue-400">leads</code>).
+              <h2 className="text-xl font-bold text-slate-900">Firestore Cloud Database Management</h2>
+              <p className="text-xs text-slate-500">
+                Synchronize production content with Firebase Firestore database collections (<code className="text-blue-600 font-semibold">portfolio</code>, <code className="text-blue-600 font-semibold">blog</code>, <code className="text-blue-600 font-semibold">jobs</code>, <code className="text-blue-600 font-semibold">leads</code>).
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-              <div className="text-sm font-bold text-white">1-Click Content Population</div>
-              <p className="text-xs text-slate-300">
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <div className="text-sm font-bold text-slate-900">1-Click Content Population</div>
+              <p className="text-xs text-slate-600">
                 Populate all 6 enterprise case studies, 4 whitepapers, and 4 job listings into your live Firestore database.
               </p>
 
               <button
                 onClick={handleSeedDatabase}
-                className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-blue-600/30 flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-all shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer"
               >
                 <Database className="w-4 h-4" />
                 <span>Seed / Reseed Cloud Database</span>
               </button>
 
               {seedStatus && (
-                <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300 font-mono">
+                <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-700 font-mono">
                   {seedStatus}
                 </div>
               )}
